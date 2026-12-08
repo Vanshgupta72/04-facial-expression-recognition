@@ -16,6 +16,21 @@ A TensorFlow/Keras CNN project for classifying facial-expression image datasets.
 - Held-out test evaluation with accuracy, classification report and confusion matrix.
 - Single-image prediction CLI.
 
+## Training and inference workflow
+
+```mermaid
+flowchart TD
+    A[Train / validation / test image folders] --> B[Class folder and image validation]
+    B --> C[Image decoding and preprocessing]
+    C --> D[CNN training with augmentation]
+    D --> E[Early stopping and learning-rate reduction]
+    E --> F[Best checkpoint]
+    F --> G[Held-out test evaluation]
+    F --> H[Single-image prediction CLI]
+```
+
+The workflow requires a real dataset arranged by class folders. No dataset was included in the supplied project archive, so no trained accuracy or real-world performance is claimed.
+
 ## Requirements
 
 - Python 3.10–3.12 recommended.
