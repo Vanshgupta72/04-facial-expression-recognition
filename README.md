@@ -1,5 +1,7 @@
 # Facial Expression Recognition
 
+[![CI](https://github.com/Vanshgupta72/04-facial-expression-recognition/actions/workflows/ci.yml/badge.svg)](https://github.com/Vanshgupta72/04-facial-expression-recognition/actions/workflows/ci.yml)
+
 A TensorFlow/Keras CNN project for classifying facial-expression image datasets.
 
 > **Dataset note:** The uploaded ZIP did not include any image dataset. This project is prepared with a configurable pipeline, but actual model training and accuracy evaluation require your dataset.
