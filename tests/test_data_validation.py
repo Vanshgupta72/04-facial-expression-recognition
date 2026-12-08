@@ -1,8 +1,11 @@
+import math
 import tempfile
 import unittest
 from pathlib import Path
 
 from src.data import discover_split, validate_dataset
+from src.inference import select_prediction, validate_class_names
+
 
 class DatasetValidationTests(unittest.TestCase):
     def make_split(self, base, split, classes=("happy", "sad")):
@@ -39,6 +42,33 @@ class DatasetValidationTests(unittest.TestCase):
             folder.mkdir(parents=True)
             with self.assertRaises(ValueError):
                 discover_split(Path(tmp) / "train")
+
+
+class InferenceMetadataTests(unittest.TestCase):
+    def test_valid_prediction_returns_matching_label_and_confidence(self):
+        self.assertEqual(
+            select_prediction(["happy", "sad"], [0.2, 0.8]),
+            ("sad", 0.8),
+        )
+
+    def test_class_metadata_must_be_unique_and_nonempty(self):
+        for invalid in [[], ["happy"], ["happy", "happy"], ["happy", " "], "happy"]:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                validate_class_names(invalid)
+
+    def test_prediction_vector_must_match_class_count(self):
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            select_prediction(["happy", "sad"], [1.0])
+
+    def test_prediction_probabilities_must_be_finite_and_bounded(self):
+        for invalid in [[float("nan"), 0.5], [float("inf"), 0.0], [-0.1, 1.1]]:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                select_prediction(["happy", "sad"], invalid)
+
+    def test_prediction_probabilities_must_sum_to_one(self):
+        with self.assertRaisesRegex(ValueError, "sum to approximately 1"):
+            select_prediction(["happy", "sad"], [0.2, 0.2])
+
 
 if __name__ == "__main__":
     unittest.main()
